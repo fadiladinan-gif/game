@@ -271,6 +271,58 @@
       font-weight: 700;
     }
 
+    .name-input {
+      width: 100%;
+      max-width: 220px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #CFD8DC;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      text-align: center;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+      margin-top: 4px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--p1-main);
+    }
+
+    .side-p2 .name-input:focus {
+      border-color: var(--p2-main);
+    }
+
+    .level-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .level-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid #DFE6E9;
+      background: var(--bg-light);
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .level-btn.active {
+      background: linear-gradient(135deg, #0984E3, #00B894);
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(9, 132, 227, 0.25);
+    }
+
     /* GAME SCREEN */
     #screen-game {
       padding: 12px;
@@ -673,6 +725,7 @@
       <div class="side-panel side-p1">
         <h2 class="title-font" style="color: var(--p1-dark);">PEMAIN 1</h2>
         <div style="font-weight:800; color: var(--p1-main);">TIM BIRU</div>
+        <input type="text" id="input-p1-name" class="name-input" value="Pemain 1" maxlength="14" placeholder="Nama Pemain 1" />
         <p>Siapkan jarimu di sisi kiri!</p>
         <span class="key-hint">Ketuk Langsung Layar Kiri</span>
       </div>
@@ -680,16 +733,22 @@
       <div class="center-panel">
         <h2>ATURAN MAIN</h2>
         <ul class="rules-list">
-          <li><strong>5 Ronde:</strong> Untung/Rugi, Persentase, Diskon, Bruto/Neto/Tara, dan Pajak (PPN).</li>
+          <li><strong>3 Level, 5 Ronde/Level:</strong> Untung/Rugi, Persentase, Diskon, Bruto/Neto/Tara, dan Pajak (PPN).</li>
           <li><strong>Cepat &amp; Tepat:</strong> Siapa paling cepat menyentuh jawaban <strong>BENAR</strong> langsung mendapat <strong>+1 poin</strong> (100 skor) dan tombol lawan terkunci otomatis!</li>
           <li><strong>Timer:</strong> Setiap ronde berdurasi <strong>20 detik</strong>.</li>
           <li><strong>Penalti Salah:</strong> Jika salah, tombolmu terkunci 2 detik sementara lawan tetap bisa menjawab.</li>
         </ul>
+        <div class="level-selector">
+          <button type="button" class="level-btn active" data-level="1" onclick="selectLevel(1)">Level 1 · Mudah</button>
+          <button type="button" class="level-btn" data-level="2" onclick="selectLevel(2)">Level 2 · Sedang</button>
+          <button type="button" class="level-btn" data-level="3" onclick="selectLevel(3)">Level 3 · Sulit</button>
+        </div>
       </div>
 
       <div class="side-panel side-p2">
         <h2 class="title-font" style="color: var(--p2-dark);">PEMAIN 2</h2>
         <div style="font-weight:800; color: var(--p2-main);">TIM ORANYE</div>
+        <input type="text" id="input-p2-name" class="name-input" value="Pemain 2" maxlength="14" placeholder="Nama Pemain 2" />
         <p>Siapkan jarimu di sisi kanan!</p>
         <span class="key-hint">Ketuk Langsung Layar Kanan</span>
       </div>
@@ -706,17 +765,17 @@
     <div class="hud-bar">
       <div class="score-card p1">
         <div>
-          <div class="score-label" style="color: var(--p1-dark);">PEMAIN 1 • BIRU</div>
+          <div class="score-label" id="hud-p1-name" style="color: var(--p1-dark);">PEMAIN 1 • BIRU</div>
           <small style="color: var(--muted);" id="p1-hits">Benar: 0</small>
         </div>
         <div class="score-val" id="p1-score">0</div>
       </div>
 
-      <div class="round-badge" id="round-badge">RONDE 1 / 5</div>
+      <div class="round-badge" id="round-badge">LEVEL 1 · RONDE 1 / 5</div>
 
       <div class="score-card p2">
         <div>
-          <div class="score-label" style="color: var(--p2-dark);">PEMAIN 2 • ORANYE</div>
+          <div class="score-label" id="hud-p2-name" style="color: var(--p2-dark);">PEMAIN 2 • ORANYE</div>
           <small style="color: var(--muted);" id="p2-hits">Benar: 0</small>
         </div>
         <div class="score-val" id="p2-score">0</div>
@@ -727,7 +786,7 @@
       <!-- PLAYER 1 -->
       <div class="player-zone p1" id="zone-p1">
         <div class="player-header">
-          <h3>PEMAIN 1 (BIRU)</h3>
+          <h3 id="zone-p1-name">PEMAIN 1 (BIRU)</h3>
           <div class="player-status" id="status-p1"></div>
         </div>
         <div class="options-col" id="opts-p1"></div>
@@ -760,7 +819,7 @@
       <!-- PLAYER 2 -->
       <div class="player-zone p2" id="zone-p2">
         <div class="player-header">
-          <h3>PEMAIN 2 (ORANYE)</h3>
+          <h3 id="zone-p2-name">PEMAIN 2 (ORANYE)</h3>
           <div class="player-status" id="status-p2"></div>
         </div>
         <div class="options-col" id="opts-p2"></div>
@@ -772,24 +831,26 @@
   <section id="screen-result" class="screen">
     <div class="result-card">
       <div class="coin-badge" style="width:64px; height:64px; font-size:1.4rem; margin-bottom:8px;">🏆</div>
-      <h2 class="title-font" style="color: var(--muted); font-size:1.2rem;">DUEL SELESAI!</h2>
+      <h2 class="title-font" id="result-subtitle" style="color: var(--muted); font-size:1.2rem;">DUEL SELESAI!</h2>
       <div class="winner-banner" id="winner-banner">PEMAIN 1 MENANG!</div>
 
       <div class="final-scores">
         <div class="final-box p1">
-          <div class="title-font" style="color: var(--p1-dark); font-size:1.15rem;">PEMAIN 1 (BIRU)</div>
+          <div class="title-font" id="final-p1-name" style="color: var(--p1-dark); font-size:1.15rem;">PEMAIN 1 (BIRU)</div>
           <div class="big-score" id="final-p1-score">0</div>
           <div id="final-p1-detail" style="color: var(--muted); font-weight:700;">Benar: 0 / 5</div>
         </div>
         <div class="final-box p2">
-          <div class="title-font" style="color: var(--p2-dark); font-size:1.15rem;">PEMAIN 2 (ORANYE)</div>
+          <div class="title-font" id="final-p2-name" style="color: var(--p2-dark); font-size:1.15rem;">PEMAIN 2 (ORANYE)</div>
           <div class="big-score" id="final-p2-score">0</div>
           <div id="final-p2-detail" style="color: var(--muted); font-weight:700;">Benar: 0 / 5</div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="startGame()">MAIN LAGI (RESTART)</button>
+        <button class="btn btn-primary" id="btn-next-level" style="display:none;" onclick="startNextLevel()">LANJUT LEVEL BERIKUTNYA</button>
+        <button class="btn btn-secondary" onclick="startGame()">MAIN LAGI LEVEL INI</button>
+        <button class="btn btn-secondary" onclick="goTo('screen-rules')">PILIH LEVEL / GANTI NAMA</button>
         <button class="btn btn-secondary" onclick="openFormulas('screen-result')">LIHAT REKAP RUMUS</button>
       </div>
     </div>
@@ -829,49 +890,137 @@
   </section>
 
   <script>
-    const QUESTIONS = [
-      {
-        topic: "RONDE 1 · UNTUNG & RUGI",
-        question: "Harga beli tas Rp50.000, lalu dijual Rp65.000. Berapa untung atau ruginya?",
-        options: ["Rugi Rp15.000", "Untung Rp15.000", "Untung Rp25.000"],
-        correct: 1,
-        explanation: "Penjualan Rp65.000 - Beli Rp50.000 = Untung Rp15.000!"
+    const LEVELS = {
+      1: {
+        name: "LEVEL 1 · MUDAH",
+        questions: [
+          {
+            topic: "RONDE 1 · UNTUNG & RUGI",
+            question: "Harga beli tas Rp50.000, lalu dijual Rp65.000. Berapa untung atau ruginya?",
+            options: ["Rugi Rp15.000", "Untung Rp15.000", "Untung Rp25.000"],
+            correct: 1,
+            explanation: "Penjualan Rp65.000 - Beli Rp50.000 = Untung Rp15.000!"
+          },
+          {
+            topic: "RONDE 2 · PERSENTASE UNTUNG",
+            question: "Modal beli buku Rp40.000, dijual Rp50.000. Berapa persen (%) keuntungannya?",
+            options: ["20%", "25%", "10%"],
+            correct: 1,
+            explanation: "(Rp10.000 ÷ Rp40.000) × 100% = 25%!"
+          },
+          {
+            topic: "RONDE 3 · DISKON",
+            question: "Harga sepatu Rp200.000 mendapat diskon 20%. Berapa uang yang HARUS dibayar?",
+            options: ["Rp160.000", "Rp180.000", "Rp40.000"],
+            correct: 0,
+            explanation: "Diskon 20% = Rp40.000. Bayar: Rp200.000 - Rp40.000 = Rp160.000!"
+          },
+          {
+            topic: "RONDE 4 · BRUTO, NETO & TARA",
+            question: "1 karung beras Bruto 50 kg memiliki Tara 2%. Berapa berat bersih (Neto) berasnya?",
+            options: ["48 kg", "49 kg", "52 kg"],
+            correct: 1,
+            explanation: "Tara = 2% × 50 kg = 1 kg. Neto = 50 - 1 = 49 kg!"
+          },
+          {
+            topic: "RONDE FINAL · PAJAK (PPN)",
+            question: "Tagihan makan Rp100.000 dikenakan pajak PPN 10%. Berapa total yang harus dibayar?",
+            options: ["Rp110.000", "Rp90.000", "Rp10.000"],
+            correct: 0,
+            explanation: "PPN 10% = Rp10.000. Total bayar = Rp110.000!"
+          }
+        ]
       },
-      {
-        topic: "RONDE 2 · PERSENTASE UNTUNG",
-        question: "Modal beli buku Rp40.000, dijual Rp50.000. Berapa persen (%) keuntungannya?",
-        options: ["20%", "25%", "10%"],
-        correct: 1,
-        explanation: "(Rp10.000 ÷ Rp40.000) × 100% = 25%!"
+      2: {
+        name: "LEVEL 2 · SEDANG",
+        questions: [
+          {
+            topic: "RONDE 1 · UNTUNG & RUGI",
+            question: "Seorang pedagang membeli jaket Rp120.000 lalu menjualnya Rp102.000. Berapa ruginya?",
+            options: ["Rugi Rp18.000", "Rugi Rp22.000", "Untung Rp18.000"],
+            correct: 0,
+            explanation: "Beli Rp120.000 - Jual Rp102.000 = Rugi Rp18.000!"
+          },
+          {
+            topic: "RONDE 2 · PERSENTASE RUGI",
+            question: "Sepeda dibeli Rp500.000 dan dijual Rp450.000. Berapa persen (%) kerugiannya?",
+            options: ["5%", "10%", "15%"],
+            correct: 1,
+            explanation: "Rugi Rp50.000. (Rp50.000 ÷ Rp500.000) × 100% = 10%!"
+          },
+          {
+            topic: "RONDE 3 · DISKON",
+            question: "Harga baju Rp150.000 mendapat diskon 30%. Berapa uang yang harus dibayar?",
+            options: ["Rp45.000", "Rp105.000", "Rp120.000"],
+            correct: 1,
+            explanation: "Diskon 30% = Rp45.000. Bayar: Rp150.000 - Rp45.000 = Rp105.000!"
+          },
+          {
+            topic: "RONDE 4 · BRUTO, NETO & TARA",
+            question: "Sekarung gula memiliki Bruto 80 kg dan Neto 76 kg. Berapa persen (%) Taranya?",
+            options: ["4%", "5%", "6%"],
+            correct: 1,
+            explanation: "Tara = 80 - 76 = 4 kg. %Tara = (4 ÷ 80) × 100% = 5%!"
+          },
+          {
+            topic: "RONDE FINAL · PAJAK (PPN)",
+            question: "Harga blender Rp250.000 belum termasuk PPN 10%. Berapa total yang harus dibayar?",
+            options: ["Rp275.000", "Rp260.000", "Rp225.000"],
+            correct: 0,
+            explanation: "PPN 10% = Rp25.000. Total bayar = Rp250.000 + Rp25.000 = Rp275.000!"
+          }
+        ]
       },
-      {
-        topic: "RONDE 3 · DISKON",
-        question: "Harga sepatu Rp200.000 mendapat diskon 20%. Berapa uang yang HARUS dibayar?",
-        options: ["Rp160.000", "Rp180.000", "Rp40.000"],
-        correct: 0,
-        explanation: "Diskon 20% = Rp40.000. Bayar: Rp200.000 - Rp40.000 = Rp160.000!"
-      },
-      {
-        topic: "RONDE 4 · BRUTO, NETO & TARA",
-        question: "1 karung beras Bruto 50 kg memiliki Tara 2%. Berapa berat bersih (Neto) berasnya?",
-        options: ["48 kg", "49 kg", "52 kg"],
-        correct: 1,
-        explanation: "Tara = 2% × 50 kg = 1 kg. Neto = 50 - 1 = 49 kg!"
-      },
-      {
-        topic: "RONDE FINAL · PAJAK (PPN)",
-        question: "Tagihan makan Rp100.000 dikenakan pajak PPN 10%. Berapa total yang harus dibayar?",
-        options: ["Rp110.000", "Rp90.000", "Rp10.000"],
-        correct: 0,
-        explanation: "PPN 10% = Rp10.000. Total bayar = Rp110.000!"
+      3: {
+        name: "LEVEL 3 · SULIT",
+        questions: [
+          {
+            topic: "RONDE 1 · HARGA JUAL",
+            question: "Barang dibeli seharga Rp80.000 dan ingin untung 25%. Berapa harga jualnya?",
+            options: ["Rp96.000", "Rp100.000", "Rp105.000"],
+            correct: 1,
+            explanation: "Untung 25% = Rp20.000. Harga jual = Rp80.000 + Rp20.000 = Rp100.000!"
+          },
+          {
+            topic: "RONDE 2 · HARGA AWAL DISKON",
+            question: "Setelah diskon 20%, harga tas menjadi Rp160.000. Berapa harga awalnya?",
+            options: ["Rp180.000", "Rp192.000", "Rp200.000"],
+            correct: 2,
+            explanation: "80% harga awal = Rp160.000, maka harga awal = Rp160.000 ÷ 0,8 = Rp200.000!"
+          },
+          {
+            topic: "RONDE 3 · DISKON GANDA",
+            question: "Harga barang Rp200.000 mendapat diskon 20% + 10%. Berapa total yang dibayar?",
+            options: ["Rp140.000", "Rp144.000", "Rp150.000"],
+            correct: 1,
+            explanation: "Diskon 20%: Rp160.000. Lalu diskon 10% dari Rp160.000 (Rp16.000) = Rp144.000!"
+          },
+          {
+            topic: "RONDE 4 · BRUTO, NETO & TARA",
+            question: "4 karung tepung masing-masing Bruto 25 kg dan Tara 4%. Berapa total Neto semua karung?",
+            options: ["96 kg", "92 kg", "84 kg"],
+            correct: 0,
+            explanation: "Total Bruto = 100 kg. Tara = 4% × 100 kg = 4 kg. Total Neto = 96 kg!"
+          },
+          {
+            topic: "RONDE FINAL · DISKON & PPN",
+            question: "Harga barang Rp100.000, diskon 10%, lalu kena PPN 10% dari harga setelah diskon. Total bayar?",
+            options: ["Rp100.000", "Rp99.000", "Rp98.000"],
+            correct: 1,
+            explanation: "Setelah diskon 10% = Rp90.000. PPN 10% = Rp9.000. Total = Rp99.000!"
+          }
+        ]
       }
-    ];
+    };
 
     const ROUND_TIME = 20;
     const LABELS = ["A", "B", "C"];
     const P1_KEYS = ["A", "S", "D"];
     const P2_KEYS = ["J", "K", "L"];
 
+    let currentLevel = 1;
+    let QUESTIONS = LEVELS[1].questions;
+    let playerNames = { p1: "Pemain 1", p2: "Pemain 2" };
     let currentRound = 0;
     let scores = { p1: 0, p2: 0 };
     let hits = { p1: 0, p2: 0 };
@@ -880,6 +1029,27 @@
     let timeLeft = ROUND_TIME;
     let timerInterval = null;
     let prevScreen = "screen-cover";
+
+    function selectLevel(lvl) {
+      currentLevel = lvl;
+      document.querySelectorAll(".level-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.level) === lvl);
+      });
+    }
+
+    function applyPlayerNames() {
+      const p1Input = document.getElementById("input-p1-name").value.trim();
+      const p2Input = document.getElementById("input-p2-name").value.trim();
+      playerNames.p1 = p1Input || "Pemain 1";
+      playerNames.p2 = p2Input || "Pemain 2";
+
+      document.getElementById("hud-p1-name").textContent = `${playerNames.p1.toUpperCase()} • BIRU`;
+      document.getElementById("hud-p2-name").textContent = `${playerNames.p2.toUpperCase()} • ORANYE`;
+      document.getElementById("zone-p1-name").textContent = `${playerNames.p1.toUpperCase()} (BIRU)`;
+      document.getElementById("zone-p2-name").textContent = `${playerNames.p2.toUpperCase()} (ORANYE)`;
+      document.getElementById("final-p1-name").textContent = `${playerNames.p1.toUpperCase()} (BIRU)`;
+      document.getElementById("final-p2-name").textContent = `${playerNames.p2.toUpperCase()} (ORANYE)`;
+    }
 
     function playTone(freq, duration = 0.15, type = "sine") {
       try {
@@ -912,12 +1082,21 @@
     }
 
     function startGame() {
+      applyPlayerNames();
+      QUESTIONS = LEVELS[currentLevel].questions;
       currentRound = 0;
       scores = { p1: 0, p2: 0 };
       hits = { p1: 0, p2: 0 };
       updateScoreHUD();
       goTo("screen-game");
       loadRound();
+    }
+
+    function startNextLevel() {
+      if (currentLevel < 3) {
+        selectLevel(currentLevel + 1);
+        startGame();
+      }
     }
 
     function updateScoreHUD() {
@@ -934,7 +1113,7 @@
       timeLeft = ROUND_TIME;
 
       const q = QUESTIONS[currentRound];
-      document.getElementById("round-badge").textContent = `RONDE ${currentRound + 1} / ${QUESTIONS.length}`;
+      document.getElementById("round-badge").textContent = `LVL ${currentLevel} · RONDE ${currentRound + 1} / ${QUESTIONS.length}`;
       document.getElementById("topic-pill").textContent = q.topic;
       document.getElementById("question-text").textContent = q.question;
 
@@ -1024,8 +1203,8 @@
         fb.className = `feedback-box show ${player === "p1" ? "p1-win" : "p2-win"}`;
         document.getElementById("feedback-title").textContent =
           player === "p1"
-            ? (isFinal ? "+1 POIN FINAL UNTUK PEMAIN 1 (BIRU)!" : "+1 POIN UNTUK PEMAIN 1 (BIRU)!")
-            : (isFinal ? "+1 POIN FINAL UNTUK PEMAIN 2 (ORANYE)!" : "+1 POIN UNTUK PEMAIN 2 (ORANYE)!");
+            ? (isFinal ? `+1 POIN FINAL UNTUK ${playerNames.p1.toUpperCase()} (BIRU)!` : `+1 POIN UNTUK ${playerNames.p1.toUpperCase()} (BIRU)!`)
+            : (isFinal ? `+1 POIN FINAL UNTUK ${playerNames.p2.toUpperCase()} (ORANYE)!` : `+1 POIN UNTUK ${playerNames.p2.toUpperCase()} (ORANYE)!`);
         document.getElementById("feedback-explain").textContent = q.explanation;
 
         document.getElementById(`status-${player}`).textContent = "Poin Masuk! ✓";
@@ -1091,17 +1270,26 @@
 
     function showResult() {
       goTo("screen-result");
+      document.getElementById("result-subtitle").textContent = `${LEVELS[currentLevel].name} SELESAI!`;
       document.getElementById("final-p1-score").textContent = scores.p1;
       document.getElementById("final-p2-score").textContent = scores.p2;
       document.getElementById("final-p1-detail").textContent = `Benar: ${hits.p1} / ${QUESTIONS.length}`;
       document.getElementById("final-p2-detail").textContent = `Benar: ${hits.p2} / ${QUESTIONS.length}`;
 
+      const nextLvlBtn = document.getElementById("btn-next-level");
+      if (currentLevel < 3) {
+        nextLvlBtn.style.display = "inline-flex";
+        nextLvlBtn.textContent = `LANJUT KE LEVEL ${currentLevel + 1}`;
+      } else {
+        nextLvlBtn.style.display = "none";
+      }
+
       const banner = document.getElementById("winner-banner");
       if (scores.p1 > scores.p2) {
-        banner.textContent = "JURAGAN: PEMAIN 1 (BIRU)!";
+        banner.textContent = `JURAGAN: ${playerNames.p1.toUpperCase()} (BIRU)!`;
         banner.style.color = "var(--p1-main)";
       } else if (scores.p2 > scores.p1) {
-        banner.textContent = "JURAGAN: PEMAIN 2 (ORANYE)!";
+        banner.textContent = `JURAGAN: ${playerNames.p2.toUpperCase()} (ORANYE)!`;
         banner.style.color = "var(--p2-main)";
       } else {
         banner.textContent = "HASIL SERI! Kalian Sama-Sama Juragan!";
